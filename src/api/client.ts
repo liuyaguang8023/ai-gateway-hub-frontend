@@ -363,6 +363,9 @@ export interface RoutingRule {
 }
 
 export async function fetchRoutingRules() { return (await api.get<RoutingRule[]>('/routing')).data!; }
+export async function createRoutingRule(data: { name: string; providerId: string; modelId?: string; strategy: string; weight?: number; fallbackModelId?: string; timeout?: number; rateLimit?: number; enabled?: boolean }) {
+  return (await api.post<RoutingRule>('/routing', data)).data!;
+}
 
 // Settings API
 export interface TenantSettings {
