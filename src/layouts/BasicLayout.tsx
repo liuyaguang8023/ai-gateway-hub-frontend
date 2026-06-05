@@ -30,7 +30,9 @@ export default function BasicLayout({ isDark, onThemeToggle }: BasicLayoutProps)
   }, [location.pathname]);
 
   const handleMenuClick = (e: { key: string }) => {
-    if (e.key === 'logout') {
+    if (e.key === 'profile') {
+      navigate('/settings');
+    } else if (e.key === 'logout') {
       logout();
     }
   };
