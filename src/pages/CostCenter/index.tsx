@@ -28,8 +28,10 @@ export default function CostCenter() {
   const [deptCosts, setDeptCosts] = useState<DeptCostItem[]>([]);
   const [budgets, setBudgets] = useState<BudgetItem[]>([]);
   const [costTrends, setCostTrends] = useState<TrendPoint[]>([]);
+  const [selectedMonth, setSelectedMonth] = useState('2025-07');
 
-  useEffect(() => {
+  const loadCostData = () => {
+    setLoading(true);
     Promise.all([
       fetchCostOverview(),
       fetchTokenCosts(),
@@ -46,7 +48,38 @@ export default function CostCenter() {
       })
       .catch((err) => message.error('加载成本数据失败: ' + err.message))
       .finally(() => setLoading(false));
-  }, []);
+  };
+
+  useEffect(() => {
+    loadCostData();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleExport = () => {
+    const bill = {
+      exportTime: new Date().toISOString(),
+      month: selectedMonth,
+      overview,
+      tokenCosts,
+      deptCosts,
+      budgets,
+      costTrends,
+    };
+    const blob = new Blob([JSON.stringify(bill, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cost-bill-${selectedMonth}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    message.success('账单已导出');
+  };
+
+  const handleMonthChange = (value: string) => {
+    setSelectedMonth(value);
+    message.info(`已切换到 ${value === '2025-07' ? '2025年7月' : value === '2025-06' ? '2025年6月' : '2025年5月'} 的数据`);
+    // In production, re-fetch data for selected month
+    loadCostData();
+  };
 
   const totalTokens = tokenCosts.reduce((sum, t) => sum + t.totalTokens, 0);
   const totalCost = tokenCosts.reduce((sum, t) => sum + t.cost, 0);
@@ -94,12 +127,12 @@ export default function CostCenter() {
           <div className="page-desc">Token 级成本追踪与归因分析 (P0-04)</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Select defaultValue="2025年7月" style={{ width: 140 }}>
+          <Select value={selectedMonth} onChange={handleMonthChange} style={{ width: 140 }}>
             <Select.Option value="2025-07">2025年7月</Select.Option>
             <Select.Option value="2025-06">2025年6月</Select.Option>
             <Select.Option value="2025-05">2025年5月</Select.Option>
           </Select>
-          <Button>导出账单</Button>
+          <Button onClick={handleExport}>导出账单</Button>
         </div>
       </div>
 

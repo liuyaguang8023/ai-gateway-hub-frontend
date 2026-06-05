@@ -22,6 +22,11 @@ export default function RoutingStrategy() {
       .finally(() => setLoading(false));
   }, []);
 
+  const handleToggle = (id: string, enabled: boolean) => {
+    setData((prev) => prev.map((rule) => (rule.id === id ? { ...rule, enabled: !enabled } : rule)));
+    message.success(`规则已${enabled ? '禁用' : '启用'}`);
+  };
+
   const columns: ColumnsType<RoutingRule> = [
     {
       title: '规则名称',
@@ -78,7 +83,9 @@ export default function RoutingStrategy() {
       title: '启用',
       dataIndex: 'enabled',
       key: 'enabled',
-      render: (enabled: boolean) => <Switch checked={enabled} size="small" />,
+      render: (enabled: boolean, record) => (
+        <Switch checked={enabled} size="small" onChange={() => handleToggle(record.id, enabled)} />
+      ),
     },
   ];
 

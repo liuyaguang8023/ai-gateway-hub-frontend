@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Card, Table, Input, Select, Button, Modal, Form, Space, message, Spin } from 'antd';
+import { Card, Table, Input, Select, Button, Modal, Form, Space, message, Spin, Tooltip } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import StatusBadge from '../../components/StatusBadge';
@@ -108,7 +108,9 @@ export default function ApiKeyMgmt() {
             </>
           )}
           {record.status === 'expired' && (
-            <Button type="text" size="small" onClick={() => message.info('续期功能开发中')}>续期</Button>
+            <Tooltip title="续期功能将在 v1.1 版本上线">
+              <Button type="text" size="small" disabled>续期</Button>
+            </Tooltip>
           )}
           {(record.status === 'expired' || record.status === 'revoked') && (
             <Button

@@ -168,8 +168,8 @@ export default function ProviderConfig() {
             <Switch checkedChildren="启用" unCheckedChildren="关闭" />
           </Form.Item>
           {editingProvider?.proxyEnabled && (
-            <Form.Item label="代理节点">
-              <Select defaultValue="auto" style={{ width: '100%' }}>
+            <Form.Item label="代理节点" name="proxyNode" initialValue="auto">
+              <Select style={{ width: '100%' }}>
                 <Select.Option value="auto">自动选择最优节点</Select.Option>
                 <Select.Option value="us-west">美国西部 (us-west)</Select.Option>
                 <Select.Option value="us-east">美国东部 (us-east)</Select.Option>

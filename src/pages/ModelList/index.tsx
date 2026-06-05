@@ -103,7 +103,7 @@ export default function ModelList() {
           <h1>模型管理</h1>
           <div className="page-desc">管理和监控所有接入的 AI 模型</div>
         </div>
-        <Button type="primary" icon={<PlusOutlined />}>添加模型</Button>
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => message.info('添加模型功能（演示）')}>添加模型</Button>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>

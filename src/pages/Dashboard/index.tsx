@@ -33,13 +33,15 @@ export default function Dashboard() {
   const [providerHealth, setProviderHealth] = useState<ProviderHealth[]>([]);
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const [trends, setTrends] = useState<TrendPoint[]>([]);
+  const [providerFilter, setProviderFilter] = useState<string>('all');
+  const [trendDays, setTrendDays] = useState(7);
 
-  useEffect(() => {
+  const loadData = (days: number) => {
     Promise.all([
       fetchDashboardOverview(),
       fetchProviderHealth(),
       fetchAlerts(),
-      fetchTrends(7),
+      fetchTrends(days),
     ])
       .then(([ov, health, alertData, trendData]) => {
         setOverview(ov);
@@ -49,7 +51,39 @@ export default function Dashboard() {
       })
       .catch((err) => message.error('加载仪表盘数据失败: ' + err.message))
       .finally(() => setLoading(false));
-  }, []);
+  };
+
+  useEffect(() => {
+    loadData(trendDays);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleExport = () => {
+    if (!overview) return;
+    const report = {
+      exportTime: new Date().toISOString(),
+      overview,
+      providerHealth,
+      alerts,
+      trends,
+    };
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dashboard-report-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    message.success('报告已导出');
+  };
+
+  const handleTimeRangeChange = (days: number) => {
+    setTrendDays(days);
+    setLoading(true);
+    fetchTrends(days)
+      .then(setTrends)
+      .catch((err) => message.error('加载趋势数据失败: ' + err.message))
+      .finally(() => setLoading(false));
+  };
 
   const quickActions = [
     { icon: <CloudServerOutlined />, label: '配置 Provider', path: '/providers' },
@@ -87,14 +121,14 @@ export default function Dashboard() {
           <div className="page-desc">全局概览与核心指标监控 (P0-03)</div>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Select defaultValue="all" style={{ width: 120 }}>
+          <Select value={providerFilter} onChange={setProviderFilter} style={{ width: 140 }}>
             <Select.Option value="all">全部 Provider</Select.Option>
             <Select.Option value="openai">OpenAI</Select.Option>
             <Select.Option value="anthropic">Anthropic</Select.Option>
             <Select.Option value="google">Google AI</Select.Option>
             <Select.Option value="tongyi">通义千问</Select.Option>
           </Select>
-          <Button>导出报告</Button>
+          <Button onClick={handleExport}>导出报告</Button>
         </div>
       </div>
 
@@ -143,9 +177,9 @@ export default function Dashboard() {
           title="API 调用趋势"
           extra={
             <Button.Group size="small">
-              <Button type="text" size="small">7天</Button>
-              <Button type="text" size="small">30天</Button>
-              <Button type="text" size="small">90天</Button>
+              <Button type={trendDays === 7 ? 'primary' : 'text'} size="small" onClick={() => handleTimeRangeChange(7)}>7天</Button>
+              <Button type={trendDays === 30 ? 'primary' : 'text'} size="small" onClick={() => handleTimeRangeChange(30)}>30天</Button>
+              <Button type={trendDays === 90 ? 'primary' : 'text'} size="small" onClick={() => handleTimeRangeChange(90)}>90天</Button>
             </Button.Group>
           }
         >
@@ -207,11 +241,13 @@ export default function Dashboard() {
           extra={
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', minWidth: 18, height: 18, borderRadius: 10, background: '#DC2626', color: '#fff', fontSize: 11, fontWeight: 600, padding: '0 5px' }}>{alerts.length}</span>
-              <Button type="text" size="small">查看全部</Button>
+              <Button type="text" size="small" onClick={() => navigate('/audit-log')}>查看全部</Button>
             </div>
           }
         >
-          {alerts.map((alert) => (
+          {alerts.length === 0 ? (
+            <div style={{ textAlign: 'center', padding: '24px 0', color: '#6B7280', fontSize: 14 }}>暂无告警 🎉</div>
+          ) : alerts.map((alert) => (
             <div key={alert.id} style={{ display: 'flex', gap: 12, padding: '12px 0', borderBottom: '1px solid #F0F1F5' }}>
               <span className={`alert-dot alert-dot-${alert.level}`} style={{ marginTop: 6 }} />
               <div style={{ flex: 1, minWidth: 0 }}>

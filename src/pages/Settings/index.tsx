@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Card, Input, Select, Button, Switch, Radio, Space, message, Table, Form, Spin } from 'antd';
+import { Card, Input, Select, Button, Switch, Radio, Space, message, Table, Form, Spin, Tooltip } from 'antd';
 import { useTheme } from '../../App';
 import { fetchSettings, updateSettings, fetchPermissions, type TenantSettings, type RolePermission } from '../../api/client';
 
@@ -188,7 +188,9 @@ export default function Settings() {
         </div>
         <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 4 }}>暂无集成配置</h3>
         <p style={{ fontSize: 14, color: '#4A5068', marginBottom: 16 }}>配置外部系统集成以扩展 AI Gateway Hub 的能力</p>
-        <Button type="primary" onClick={() => message.info('添加集成功能（演示）')}>添加集成</Button>
+        <Tooltip title="集成功能将在 v1.2 版本上线">
+          <Button type="primary" disabled>添加集成</Button>
+        </Tooltip>
       </div>
     </Card>
   );
