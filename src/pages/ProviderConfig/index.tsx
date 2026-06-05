@@ -2,36 +2,42 @@ import { useState, useEffect } from 'react';
 import { Button, Modal, Form, Input, Select, Switch, Tag, message, Row, Col, Spin } from 'antd';
 import { PlusOutlined, SettingOutlined, ApiOutlined } from '@ant-design/icons';
 import StatusBadge from '../../components/StatusBadge';
-import { fetchProviders, updateProvider, toggleProvider } from '../../api/client';
+import { fetchProviders, createProvider, updateProvider, toggleProvider } from '../../api/client';
 import type { ProviderModel } from '../../api/client';
 
 export default function ProviderConfig() {
   const [loading, setLoading] = useState(true);
   const [providers, setProviders] = useState<ProviderModel[]>([]);
-  const [modalOpen, setModalOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [addModalOpen, setAddModalOpen] = useState(false);
   const [editingProvider, setEditingProvider] = useState<ProviderModel | null>(null);
-  const [form] = Form.useForm();
+  const [addForm] = Form.useForm();
+  const [editForm] = Form.useForm();
 
-  useEffect(() => {
+  const loadProviders = () => {
     fetchProviders()
       .then(setProviders)
       .catch((err) => message.error('加载 Provider 列表失败: ' + err.message))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadProviders();
   }, []);
 
   const handleEdit = (provider: ProviderModel) => {
     setEditingProvider(provider);
-    form.setFieldsValue({
+    editForm.setFieldsValue({
       name: provider.name,
       endpoint: provider.endpoint,
       apiKey: provider.apiKeyConfigured ? '••••••••••••••••' : '',
       proxyEnabled: provider.proxyEnabled,
     });
-    setModalOpen(true);
+    setEditModalOpen(true);
   };
 
-  const handleSave = () => {
-    form.validateFields().then((values) => {
+  const handleEditSave = () => {
+    editForm.validateFields().then((values) => {
       if (!editingProvider) return;
       updateProvider(editingProvider.id, {
         endpoint: values.endpoint,
@@ -40,14 +46,42 @@ export default function ProviderConfig() {
       })
         .then(() => {
           message.success(`${editingProvider.name} 配置已保存`);
-          setModalOpen(false);
-          // Refresh provider list
+          setEditModalOpen(false);
           return fetchProviders();
         })
         .then((data) => {
           if (data) setProviders(data);
         })
         .catch((err) => message.error('保存失败: ' + err.message));
+    });
+  };
+
+  const handleAddProvider = () => {
+    addForm.validateFields().then((values) => {
+      const modelsInput: string = values.models || '';
+      const modelList = modelsInput
+        .split(',')
+        .map((m: string) => m.trim())
+        .filter(Boolean);
+
+      createProvider({
+        name: values.name,
+        vendor: values.vendor,
+        type: values.type || values.vendor,
+        endpoint: values.endpoint,
+        apiKey: values.apiKey || undefined,
+        models: modelList,
+      })
+        .then((newProvider) => {
+          message.success(`Provider「${newProvider.name}」已创建`);
+          setAddModalOpen(false);
+          addForm.resetFields();
+          return fetchProviders();
+        })
+        .then((data) => {
+          if (data) setProviders(data);
+        })
+        .catch((err) => message.error('创建失败: ' + err.message));
     });
   };
 
@@ -66,7 +100,7 @@ export default function ProviderConfig() {
           <h1>Provider 配置</h1>
           <div className="page-desc">管理 AI 服务提供商接入与代理加速配置 (P0-01, P0-02)</div>
         </div>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => message.info('添加 Provider 功能（演示）')}>
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setAddModalOpen(true)}>
           添加 Provider
         </Button>
       </div>
@@ -147,14 +181,14 @@ export default function ProviderConfig() {
       {/* Edit Provider Modal */}
       <Modal
         title={`配置 Provider — ${editingProvider?.name || ''}`}
-        open={modalOpen}
-        onOk={handleSave}
-        onCancel={() => setModalOpen(false)}
+        open={editModalOpen}
+        onOk={handleEditSave}
+        onCancel={() => setEditModalOpen(false)}
         okText="保存配置"
         cancelText="取消"
         width={560}
       >
-        <Form form={form} layout="vertical" style={{ marginTop: 16 }}>
+        <Form form={editForm} layout="vertical" style={{ marginTop: 16 }}>
           <Form.Item label="Provider 名称" name="name">
             <Input disabled />
           </Form.Item>
@@ -178,6 +212,55 @@ export default function ProviderConfig() {
               </Select>
             </Form.Item>
           )}
+        </Form>
+      </Modal>
+
+      {/* Add Provider Modal */}
+      <Modal
+        title="添加 Provider"
+        open={addModalOpen}
+        onOk={handleAddProvider}
+        onCancel={() => { setAddModalOpen(false); addForm.resetFields(); }}
+        okText="创建 Provider"
+        cancelText="取消"
+        width={560}
+      >
+        <Form form={addForm} layout="vertical" style={{ marginTop: 16 }}>
+          <Form.Item label="Provider 名称" name="name" rules={[{ required: true, message: '请输入 Provider 名称' }]}>
+            <Input placeholder="例如：OpenAI、Azure OpenAI、Claude" />
+          </Form.Item>
+          <Form.Item label="供应商" name="vendor" rules={[{ required: true, message: '请选择供应商' }]}>
+            <Select placeholder="选择 AI 供应商">
+              <Select.Option value="OpenAI">OpenAI</Select.Option>
+              <Select.Option value="Anthropic">Anthropic</Select.Option>
+              <Select.Option value="Google">Google AI</Select.Option>
+              <Select.Option value="Meta">Meta</Select.Option>
+              <Select.Option value="Mistral">Mistral</Select.Option>
+              <Select.Option value="Azure">Azure OpenAI</Select.Option>
+              <Select.Option value="Tongyi">通义千问</Select.Option>
+              <Select.Option value="Wenxin">文心一言</Select.Option>
+              <Select.Option value="Zhipu">智谱 AI</Select.Option>
+            </Select>
+          </Form.Item>
+          <Form.Item label="Provider 类型" name="type">
+            <Select placeholder="可选，与供应商一致">
+              <Select.Option value="openai">openai</Select.Option>
+              <Select.Option value="anthropic">anthropic</Select.Option>
+              <Select.Option value="google">google</Select.Option>
+              <Select.Option value="tongyi">tongyi</Select.Option>
+              <Select.Option value="wenxin">wenxin</Select.Option>
+              <Select.Option value="zhipu">zhipu</Select.Option>
+            </Select>
+          </Form.Item>
+          <Form.Item label="API 端点" name="endpoint" rules={[{ required: true, message: '请输入 API 端点' }]}>
+            <Input prefix={<ApiOutlined />} placeholder="例如：https://api.openai.com" />
+          </Form.Item>
+          <Form.Item label="API Key" name="apiKey">
+            <Input.Password placeholder="输入 Provider API Key（选填）" />
+          </Form.Item>
+          <Form.Item label="接入模型" name="models" help="输入模型名称，多个用逗号分隔">
+            <Input placeholder="例如：gpt-4o, gpt-4-turbo, gpt-3.5-turbo" />
+          </Form.Item>
         </Form>
       </Modal>
     </div>

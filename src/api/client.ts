@@ -191,6 +191,9 @@ export interface ProviderModel {
 }
 
 export async function fetchProviders() { return (await api.get<ProviderModel[]>('/providers')).data!; }
+export async function createProvider(data: { name: string; vendor: string; type?: string; endpoint: string; apiKey?: string; models?: string[] }) {
+  return (await api.post<ProviderModel>('/providers', data)).data!;
+}
 export async function updateProvider(id: string, updates: Record<string, unknown>) { return (await api.put<null>(`/providers/${id}`, updates)).message; }
 export async function toggleProvider(id: string, enabled: boolean) { return (await api.patch<null>(`/providers/${id}/toggle`, { enabled })).message; }
 
