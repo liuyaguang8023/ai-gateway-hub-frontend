@@ -1,0 +1,332 @@
+/* ================================================================
+   Global Styles — AI Gateway Hub
+   ================================================================ */
+
+/* Font faces */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+/* CSS Variables for custom usage */
+:root {
+  --font-mono: "JetBrains Mono", "Fira Code", "SF Mono", Menlo, Consolas, monospace;
+  --font-data: "Inter", monospace;
+  --color-primary: #0066FF;
+  --color-primary-bg: #E6F0FF;
+  --color-primary-bg-hover: #F5F9FF;
+  --color-secondary: #5B5FC7;
+  --color-secondary-bg: #ECECF8;
+  --color-success: #0D9F6E;
+  --color-success-bg: #E6F9F1;
+  --color-warning: #D97706;
+  --color-warning-bg: #FEF3E2;
+  --color-danger: #DC2626;
+  --color-danger-bg: #FEF0F0;
+  --color-info: #2563EB;
+  --color-info-bg: #EBF2FE;
+  --color-gateway-online: #10B981;
+  --color-gateway-degraded: #F59E0B;
+  --color-gateway-offline: #EF4444;
+  --color-gateway-processing: #3B82F6;
+  --color-gateway-quota: #8B5CF6;
+  --color-gateway-paused: #6B7280;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-pill: 12px;
+}
+
+/* Reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #1A1D2E;
+  background: #F8F9FB;
+  line-height: 1.6;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #E2E5EC;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9CA3AF;
+}
+
+/* Focus visible */
+*:focus-visible {
+  outline: 2px solid #0066FF;
+  outline-offset: 2px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Monospace utility */
+.font-mono {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tabular numbers */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Status badge overrides */
+.status-badge-online {
+  color: var(--color-gateway-online);
+  background: var(--color-success-bg);
+}
+.status-badge-degraded {
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
+}
+.status-badge-offline {
+  color: var(--color-gateway-offline);
+  background: var(--color-danger-bg);
+}
+.status-badge-processing {
+  color: var(--color-gateway-processing);
+  background: var(--color-info-bg);
+}
+.status-badge-paused {
+  color: var(--color-gateway-paused);
+  background: #F0F1F5;
+}
+
+/* Coming soon tag in menu */
+.coming-soon-tag {
+  font-size: 12px;
+  font-weight: 500;
+  color: #7C3AED;
+  background: #F3F0FF;
+  padding: 1px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+/* KPI stat card accent bar */
+.stat-accent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+.stat-accent-primary { background: #0066FF; }
+.stat-accent-success { background: #0D9F6E; }
+.stat-accent-secondary { background: #5B5FC7; }
+.stat-accent-warning { background: #D97706; }
+
+/* Sparkline SVG */
+.sparkline-polyline {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Key display */
+.key-display {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: #4A5068;
+  background: #F8F9FB;
+  padding: 4px 8px;
+  border-radius: 4px;
+  max-width: 280px;
+}
+.key-display .key-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Alert dot */
+.alert-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.alert-dot-critical { background: #DC2626; }
+.alert-dot-warning { background: #D97706; }
+.alert-dot-info { background: #2563EB; }
+
+/* Cost dot */
+.color-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+/* Page header */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+.page-header h1 {
+  font-size: 22px;
+  font-weight: 600;
+  color: #0A0A0F;
+  line-height: 1.4;
+}
+.page-header .page-desc {
+  font-size: 14px;
+  color: #4A5068;
+  margin-top: 4px;
+}
+
+/* KPI / Chart grid */
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.chart-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.chart-grid-full {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.dashboard-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.cost-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* Gateway status indicator (pulse animation) */
+.gateway-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.gateway-status-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.gateway-status-dot.online {
+  background: #10B981;
+  animation: pulse 2s infinite;
+}
+.gateway-status-dot.degraded {
+  background: #F59E0B;
+  animation: pulse 3s infinite;
+}
+.gateway-status-dot.offline {
+  background: #EF4444;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+  50% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+}
+
+/* Provider card */
+.provider-card {
+  border: 1px solid #F0F1F5;
+  border-radius: 8px;
+  padding: 20px;
+  transition: all 150ms;
+  cursor: pointer;
+}
+.provider-card:hover {
+  border-color: #0066FF;
+  box-shadow: 0 2px 8px rgba(0, 102, 255, 0.08);
+}
+
+/* Role badge */
+.role-badge {
+  display: inline-flex;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.role-badge.admin { background: #FEF0F0; color: #DC2626; }
+.role-badge.manager { background: #FEF3E2; color: #D97706; }
+.role-badge.developer { background: #E6F0FF; color: #0066FF; }
+.role-badge.viewer { background: #F0F1F5; color: #6B7280; }
+
+/* Coming soon page */
+.coming-soon-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  text-align: center;
+}
+
+/* KPI 5-column row */
+.kpi-row-5 {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .kpi-row,
+  .kpi-row-5,
+  .chart-grid,
+  .dashboard-bottom,
+  .cost-kpi-row,
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+}
