@@ -13,38 +13,48 @@ import StatCard from '../../components/StatCard';
 import StatusBadge from '../../components/StatusBadge';
 import Sparkline from '../../components/Sparkline';
 import LineChart from '../../components/LineChart';
+import BarChart from '../../components/BarChart';
+import DonutChart from '../../components/DonutChart';
+import ProgressBar from '../../components/ProgressBar';
 import {
   fetchDashboardOverview,
   fetchProviderHealth,
   fetchAlerts,
   fetchTrends,
+  fetchCostOverview,
+  fetchTokenCosts,
 } from '../../api/client';
 import type {
   DashboardOverview,
   ProviderHealth,
   AlertItem,
   TrendPoint,
+  CostOverview,
 } from '../../api/client';
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [overview, setOverview] = useState<DashboardOverview | null>(null);
+  const [costOverview, setCostOverview] = useState<CostOverview | null>(null);
   const [providerHealth, setProviderHealth] = useState<ProviderHealth[]>([]);
   const [alerts, setAlerts] = useState<AlertItem[]>([]);
   const [trends, setTrends] = useState<TrendPoint[]>([]);
   const [providerFilter, setProviderFilter] = useState<string>('all');
   const [trendDays, setTrendDays] = useState(7);
+  const [costTrends, setCostTrends] = useState<{ label: string; value: number }[]>([]);
 
   const loadData = (days: number) => {
     Promise.all([
       fetchDashboardOverview(),
+      fetchCostOverview(),
       fetchProviderHealth(),
       fetchAlerts(),
       fetchTrends(days),
     ])
-      .then(([ov, health, alertData, trendData]) => {
+      .then(([ov, costOv, health, alertData, trendData]) => {
         setOverview(ov);
+        setCostOverview(costOv);
         setProviderHealth(health);
         setAlerts(alertData);
         setTrends(trendData);
@@ -52,6 +62,17 @@ export default function Dashboard() {
       .catch((err) => message.error('加载仪表盘数据失败: ' + err.message))
       .finally(() => setLoading(false));
   };
+
+  // Fetch cost trends for bar chart
+  useEffect(() => {
+    fetchTokenCosts().then((items) => {
+      const chartData = items.slice(0, 8).map((item) => ({
+        label: item.model,
+        value: Math.round(item.cost),
+      }));
+      setCostTrends(chartData);
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     loadData(trendDays);
@@ -150,8 +171,8 @@ export default function Dashboard() {
         </div>
       </Card>
 
-      {/* KPI Cards — 5-column for P0 metrics */}
-      <div className="kpi-row-5">
+      {/* KPI Cards — 3×2 grid */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 16 }}>
         <StatCard label="MAAT（月活租户）" value={overview?.maat ?? 0} trend={{ direction: 'up', percent: '2.3%' }} target="目标: ≥ 500" accentColor="primary">
           <Sparkline data={[28, 24, 22, 20, 18, 16, 14, 12, 10, 8, 6]} width={150} height={28} color="#0066FF" />
         </StatCard>
@@ -169,9 +190,28 @@ export default function Dashboard() {
         <StatCard label="错误率" value={overview?.errorRate ?? 0} unit="%" trend={{ direction: 'down', percent: '1.5%' }} target="目标: < 0.5%" accentColor="warning">
           <Sparkline data={[3, 2, 1, 2, 1, 1, 2]} width={150} height={28} color="#D97706" />
         </StatCard>
+
+        {/* NEW: Cost health KPI */}
+        <StatCard
+          label="预算健康"
+          value={costOverview?.budgetUsedPercent ?? 0}
+          unit="%"
+          trend={{
+            direction: (costOverview?.budgetUsedPercent ?? 0) > 80 ? 'up' : 'down',
+            percent: `${Math.abs((costOverview?.budgetUsedPercent ?? 68) - 68).toFixed(1)}%`,
+          }}
+          target={`月度预算: ¥${(costOverview?.monthlyBudget ?? 18500).toLocaleString()}`}
+          accentColor={(costOverview?.budgetUsedPercent ?? 0) > 80 ? 'warning' : 'primary'}
+        >
+          <ProgressBar
+            percent={costOverview?.budgetUsedPercent ?? 68}
+            color={(costOverview?.budgetUsedPercent ?? 68) > 80 ? '#DC2626' : (costOverview?.budgetUsedPercent ?? 68) > 60 ? '#D97706' : '#0066FF'}
+            height={6}
+          />
+        </StatCard>
       </div>
 
-      {/* Charts */}
+      {/* Chart Row 1: Line + Provider Health */}
       <div className="chart-grid">
         <Card
           title="API 调用趋势"
@@ -218,18 +258,63 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      {/* Token Consumption Trend — full width */}
-      <div style={{ marginBottom: 16 }}>
-        <Card title="Token 消耗趋势">
-          <div style={{ height: 200 }}>
-            <LineChart
-              data={apiTrendData.length > 0 ? apiTrendData : [1800000, 2200000, 2500000, 2800000, 3100000, 3500000, 3300000]}
-              labels={apiTrendLabels.length > 0 ? apiTrendLabels : ['周一', '周二', '周三', '周四', '周五', '周六', '周日']}
-              yLabels={['0', '1M', '2M', '3M', '4M']}
-              color="#5B5FC7"
-              areaColor="#5B5FC7"
-              highlightIndex={5}
-            />
+      {/* Chart Row 2: Bar chart (cost by model) + Donut chart (cost distribution) */}
+      <div className="chart-grid">
+        <Card
+          title="模型费用分布"
+          extra={<Button type="text" size="small" onClick={() => navigate('/cost-center')}>成本中心 →</Button>}
+        >
+          <div style={{ height: 240 }}>
+            {costTrends.length > 0 ? (
+              <BarChart
+                data={costTrends}
+                budgetLine={costOverview?.monthlyBudget ? costOverview.monthlyBudget / 6 : undefined}
+                budgetLabel="均分线"
+              />
+            ) : (
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#6B7280', fontSize: 14 }}>
+                暂无费用数据，开始调用 API 后即可查看
+              </div>
+            )}
+          </div>
+        </Card>
+
+        <Card title="成本占比">
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            {costTrends.length > 0 ? (
+              <>
+                <DonutChart
+                  data={costTrends.slice(0, 5).map((item, i) => ({
+                    label: item.label,
+                    value: item.value,
+                    color: ['#0066FF', '#5B5FC7', '#0D9F6E', '#F59E0B', '#8B5CF6'][i],
+                  }))}
+                  centerLabel={`¥${((costOverview?.monthlyTotal ?? 0) / 1000).toFixed(1)}K`}
+                  centerSub="本月"
+                  size={180}
+                  strokeWidth={28}
+                />
+                <div style={{ width: '100%', marginTop: 12 }}>
+                  {costTrends.slice(0, 5).map((item, i) => {
+                    const colors = ['#0066FF', '#5B5FC7', '#0D9F6E', '#F59E0B', '#8B5CF6'];
+                    const total = costTrends.reduce((s, d) => s + d.value, 0);
+                    const pct = total > 0 ? Math.round((item.value / total) * 100) : 0;
+                    return (
+                      <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '2px 0', fontSize: 12 }}>
+                        <span className="color-dot" style={{ background: colors[i] }} />
+                        <span style={{ flex: 1, color: '#4A5068' }}>{item.label}</span>
+                        <span style={{ color: '#6B7280', fontFamily: '"JetBrains Mono", monospace' }}>¥{item.value.toLocaleString()}</span>
+                        <span style={{ width: 36, textAlign: 'right', fontWeight: 500, color: '#1A1D2E' }}>{pct}%</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </>
+            ) : (
+              <div style={{ padding: '48px 24px', color: '#6B7280', fontSize: 14, textAlign: 'center' }}>
+                暂无数据
+              </div>
+            )}
           </div>
         </Card>
       </div>
