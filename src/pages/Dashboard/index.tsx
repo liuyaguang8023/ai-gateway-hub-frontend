@@ -119,12 +119,17 @@ export default function Dashboard() {
   const apiTrendLabels = trends.map((t) => t.label);
   const apiRefData = trends.map((t) => t.previousValue ?? 0);
 
+  const fmt = (val: number | undefined | null): string => {
+    if (val === undefined || val === null) return '0.00';
+    return val.toFixed(2);
+  };
+
   const totalTokensDisplay =
     overview && overview.totalTokens >= 1e6
-      ? (overview.totalTokens / 1e6).toFixed(1) + 'M'
+      ? (overview.totalTokens / 1e6).toFixed(2) + 'M'
       : overview
-        ? overview.totalTokens.toLocaleString()
-        : '0';
+        ? overview.totalTokens.toFixed(2)
+        : '0.00';
 
   if (loading) {
     return (
@@ -161,7 +166,7 @@ export default function Dashboard() {
             <span style={{ fontSize: 14, fontWeight: 600 }}>
               网关状态：{overview?.gatewayStatus === 'running' ? '运行中' : overview?.gatewayStatus ?? '未知'}
             </span>
-            <Tag color="green">P99 附加延迟 {overview?.p99Latency ?? '—'}ms</Tag>
+            <Tag color="green">P99 附加延迟 {fmt(overview?.p99Latency)}ms</Tag>
             <Tag color="blue">{overview?.providerCount ?? 0} 个 Provider</Tag>
             <Tag color="purple">{overview?.modelCount ?? 0} 个模型</Tag>
           </div>
@@ -173,34 +178,34 @@ export default function Dashboard() {
 
       {/* KPI Cards — 3×2 grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 16, marginBottom: 16 }}>
-        <StatCard label="MAAT（月活租户）" value={overview?.maat ?? 0} trend={{ direction: 'up', percent: '2.3%' }} target="目标: ≥ 500" accentColor="primary">
+        <StatCard label="MAAT（月活租户）" value={fmt(overview?.maat)} trend={{ direction: 'up', percent: '2.30%' }} target="目标: ≥ 500.00" accentColor="primary">
           <Sparkline data={[28, 24, 22, 20, 18, 16, 14, 12, 10, 8, 6]} width={150} height={28} color="#0066FF" />
         </StatCard>
 
-        <StatCard label="P99 延迟" value={overview?.p99Latency ?? 0} unit="ms" trend={{ direction: 'down', percent: '8.2%' }} target="目标: < 50ms" accentColor="success">
+        <StatCard label="P99 延迟" value={fmt(overview?.p99Latency)} unit="ms" trend={{ direction: 'down', percent: '8.20%' }} target="目标: < 50.00ms" accentColor="success">
           <Sparkline data={[22, 24, 19, 22, 18, 16, 14, 12, 11, 10, 8]} width={150} height={28} color="#0D9F6E" />
         </StatCard>
 
-        <StatCard label="Token 消耗" value={totalTokensDisplay} trend={{ direction: 'up', percent: '5.8%' }} target="本月累计" accentColor="secondary">
+        <StatCard label="Token 消耗" value={totalTokensDisplay} trend={{ direction: 'up', percent: '5.80%' }} target="本月累计" accentColor="secondary">
           <Sparkline data={[13, 11, 15, 14, 16, 18, 17]} width={150} height={28} color="#5B5FC7" />
         </StatCard>
 
-        <StatCard label="Onboarding 率" value={overview?.onboardingRate ?? 0} unit="%" trend={{ direction: 'up', percent: '5.1%' }} target="目标: ≥ 70%" accentColor="primary" />
+        <StatCard label="Onboarding 率" value={fmt(overview?.onboardingRate)} unit="%" trend={{ direction: 'up', percent: '5.10%' }} target="目标: ≥ 70.00%" accentColor="primary" />
 
-        <StatCard label="错误率" value={overview?.errorRate ?? 0} unit="%" trend={{ direction: 'down', percent: '1.5%' }} target="目标: < 0.5%" accentColor="warning">
+        <StatCard label="错误率" value={fmt(overview?.errorRate)} unit="%" trend={{ direction: 'down', percent: '1.50%' }} target="目标: < 0.50%" accentColor="warning">
           <Sparkline data={[3, 2, 1, 2, 1, 1, 2]} width={150} height={28} color="#D97706" />
         </StatCard>
 
-        {/* NEW: Cost health KPI */}
+        {/* Cost health KPI */}
         <StatCard
           label="预算健康"
-          value={costOverview?.budgetUsedPercent ?? 0}
+          value={fmt(costOverview?.budgetUsedPercent)}
           unit="%"
           trend={{
             direction: (costOverview?.budgetUsedPercent ?? 0) > 80 ? 'up' : 'down',
-            percent: `${Math.abs((costOverview?.budgetUsedPercent ?? 68) - 68).toFixed(1)}%`,
+            percent: `${Math.abs((costOverview?.budgetUsedPercent ?? 68) - 68).toFixed(2)}%`,
           }}
-          target={`月度预算: ¥${(costOverview?.monthlyBudget ?? 18500).toLocaleString()}`}
+          target={`月度预算: ¥${(costOverview?.monthlyBudget ?? 18500).toFixed(2)}`}
           accentColor={(costOverview?.budgetUsedPercent ?? 0) > 80 ? 'warning' : 'primary'}
         >
           <ProgressBar
@@ -245,9 +250,9 @@ export default function Dashboard() {
                   </span>
                 </div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  {p.latency && (
+                  {p.latency != null && (
                     <span style={{ fontSize: 12, fontFamily: '"JetBrains Mono", monospace', color: '#6B7280' }}>
-                      {p.latency}ms
+                      {p.latency.toFixed(2)}ms
                     </span>
                   )}
                   <StatusBadge status={p.status} />
@@ -289,7 +294,7 @@ export default function Dashboard() {
                     value: item.value,
                     color: ['#0066FF', '#5B5FC7', '#0D9F6E', '#F59E0B', '#8B5CF6'][i],
                   }))}
-                  centerLabel={`¥${((costOverview?.monthlyTotal ?? 0) / 1000).toFixed(1)}K`}
+                  centerLabel={`¥${((costOverview?.monthlyTotal ?? 0) / 1000).toFixed(2)}K`}
                   centerSub="本月"
                   size={180}
                   strokeWidth={28}
@@ -298,13 +303,13 @@ export default function Dashboard() {
                   {costTrends.slice(0, 5).map((item, i) => {
                     const colors = ['#0066FF', '#5B5FC7', '#0D9F6E', '#F59E0B', '#8B5CF6'];
                     const total = costTrends.reduce((s, d) => s + d.value, 0);
-                    const pct = total > 0 ? Math.round((item.value / total) * 100) : 0;
+                    const pct = total > 0 ? +((item.value / total) * 100).toFixed(2) : 0;
                     return (
                       <div key={item.label} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '2px 0', fontSize: 12 }}>
                         <span className="color-dot" style={{ background: colors[i] }} />
                         <span style={{ flex: 1, color: '#4A5068' }}>{item.label}</span>
-                        <span style={{ color: '#6B7280', fontFamily: '"JetBrains Mono", monospace' }}>¥{item.value.toLocaleString()}</span>
-                        <span style={{ width: 36, textAlign: 'right', fontWeight: 500, color: '#1A1D2E' }}>{pct}%</span>
+                        <span style={{ color: '#6B7280', fontFamily: '"JetBrains Mono", monospace' }}>¥{item.value.toFixed(2)}</span>
+                        <span style={{ width: 40, textAlign: 'right', fontWeight: 500, color: '#1A1D2E' }}>{pct.toFixed(2)}%</span>
                       </div>
                     );
                   })}
