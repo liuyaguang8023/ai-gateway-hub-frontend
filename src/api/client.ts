@@ -223,6 +223,9 @@ export async function fetchModels(search?: string, status?: string, provider?: s
   if (provider && provider !== 'all') params.provider = provider;
   return (await api.get<ModelItem[]>('/models', params)).data!;
 }
+export async function createModel(data: { name: string; providerId: string; version?: string; contextWindow?: string; modelType?: string; pricingInput?: number; pricingOutput?: number }) {
+  return (await api.post<ModelItem>('/models', data)).data!;
+}
 export async function fetchModelDetail(id: string) { return (await api.get<ModelItem>(`/models/${id}`)).data!; }
 
 // Cost API

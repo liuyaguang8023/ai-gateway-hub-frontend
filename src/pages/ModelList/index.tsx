@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Card, Table, Input, Select, Button, Spin, message } from 'antd';
+import { Card, Table, Input, Select, Button, Modal, Form, InputNumber, Spin, message } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { PlusOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import StatusBadge from '../../components/StatusBadge';
 import VersionTag from '../../components/VersionTag';
-import { fetchModels } from '../../api/client';
-import type { ModelItem } from '../../api/client';
+import { fetchModels, createModel, fetchProviders } from '../../api/client';
+import type { ModelItem, ProviderModel } from '../../api/client';
 
 const { Search } = Input;
 
@@ -17,6 +17,9 @@ export default function ModelList() {
   const [searchText, setSearchText] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [vendorFilter, setVendorFilter] = useState<string>('all');
+  const [addModalOpen, setAddModalOpen] = useState(false);
+  const [addForm] = Form.useForm();
+  const [providers, setProviders] = useState<ProviderModel[]>([]);
 
   const loadModels = useCallback(
     (search?: string, status?: string, vendor?: string) => {
@@ -33,10 +36,34 @@ export default function ModelList() {
     loadModels(searchText || undefined, statusFilter, vendorFilter);
   }, [statusFilter, vendorFilter]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  useEffect(() => {
+    fetchProviders()
+      .then(setProviders)
+      .catch(() => {});
+  }, []);
+
   const handleSearch = (value: string) => {
     setSearchText(value);
     loadModels(value || undefined, statusFilter, vendorFilter);
   };
+
+  const handleAddModel = () => {
+    addForm.validateFields().then((values) => {
+      createModel(values)
+        .then((newModel) => {
+          message.success(`模型「${newModel.name}」已创建`);
+          setAddModalOpen(false);
+          addForm.resetFields();
+          loadModels();
+        })
+        .catch((err) => message.error('创建失败: ' + err.message));
+    });
+  };
+
+  const providerOptions = providers.map((p) => ({
+    value: p.id,
+    label: p.name,
+  }));
 
   const columns: ColumnsType<ModelItem> = [
     {
@@ -89,7 +116,7 @@ export default function ModelList() {
       title: '操作',
       key: 'action',
       render: () => (
-        <a style={{ color: '#4A5068' }} onClick={() => navigate('/models/detail')}>
+        <a style={{ color: '#4A5068', cursor: 'pointer' }} onClick={() => navigate('/models/detail')}>
           详情
         </a>
       ),
@@ -103,7 +130,7 @@ export default function ModelList() {
           <h1>模型管理</h1>
           <div className="page-desc">管理和监控所有接入的 AI 模型</div>
         </div>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => message.info('添加模型功能（演示）')}>添加模型</Button>
+        <Button type="primary" icon={<PlusOutlined />} onClick={() => setAddModalOpen(true)}>添加模型</Button>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16, flexWrap: 'wrap' }}>
@@ -159,6 +186,47 @@ export default function ModelList() {
           size="middle"
         />
       </Card>
+
+      {/* Add Model Modal */}
+      <Modal
+        title="添加模型"
+        open={addModalOpen}
+        onOk={handleAddModel}
+        onCancel={() => { setAddModalOpen(false); addForm.resetFields(); }}
+        okText="创建模型"
+        cancelText="取消"
+        width={560}
+      >
+        <Form form={addForm} layout="vertical" style={{ marginTop: 16 }}>
+          <Form.Item label="模型名称" name="name" rules={[{ required: true, message: '请输入模型名称' }]}>
+            <Input placeholder="例如：GPT-4o、Claude 3.5 Sonnet" />
+          </Form.Item>
+          <Form.Item label="Provider" name="providerId" rules={[{ required: true, message: '请选择 Provider' }]}>
+            <Select placeholder="选择所属 Provider" options={providerOptions} />
+          </Form.Item>
+          <Form.Item label="版本" name="version" initialValue="v1.0.0">
+            <Input placeholder="v1.0.0" />
+          </Form.Item>
+          <Form.Item label="上下文窗口" name="contextWindow">
+            <Input placeholder="例如：128K tokens" />
+          </Form.Item>
+          <Form.Item label="模型类型" name="modelType">
+            <Select placeholder="选择模型类型" allowClear>
+              <Select.Option value="llm">大语言模型 (LLM)</Select.Option>
+              <Select.Option value="multimodal">多模态大语言模型</Select.Option>
+              <Select.Option value="embedding">嵌入模型 (Embedding)</Select.Option>
+              <Select.Option value="vision">视觉模型</Select.Option>
+              <Select.Option value="audio">语音模型</Select.Option>
+            </Select>
+          </Form.Item>
+          <Form.Item label="输入定价 ($/1M tokens)" name="pricingInput">
+            <InputNumber style={{ width: '100%' }} min={0} precision={4} placeholder="0" />
+          </Form.Item>
+          <Form.Item label="输出定价 ($/1M tokens)" name="pricingOutput">
+            <InputNumber style={{ width: '100%' }} min={0} precision={4} placeholder="0" />
+          </Form.Item>
+        </Form>
+      </Modal>
     </div>
   );
 }
