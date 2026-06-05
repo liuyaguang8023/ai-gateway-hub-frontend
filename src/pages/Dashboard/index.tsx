@@ -68,7 +68,7 @@ export default function Dashboard() {
     fetchTokenCosts().then((items) => {
       const chartData = items.slice(0, 8).map((item) => ({
         label: item.model,
-        value: Math.round(item.cost),
+        value: item.cost,
       }));
       setCostTrends(chartData);
     }).catch(() => {});
@@ -288,17 +288,26 @@ export default function Dashboard() {
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             {costTrends.length > 0 ? (
               <>
-                <DonutChart
-                  data={costTrends.slice(0, 5).map((item, i) => ({
-                    label: item.label,
-                    value: item.value,
-                    color: ['#0066FF', '#5B5FC7', '#0D9F6E', '#F59E0B', '#8B5CF6'][i],
-                  }))}
-                  centerLabel={`¥${((costOverview?.monthlyTotal ?? 0) / 1000).toFixed(2)}K`}
-                  centerSub="本月"
-                  size={180}
-                  strokeWidth={28}
-                />
+{(() => {
+                    const chartData = costTrends.slice(0, 5).map((item, i) => ({
+                      label: item.label,
+                      value: item.value,
+                      color: ['#0066FF', '#5B5FC7', '#0D9F6E', '#F59E0B', '#8B5CF6'][i],
+                    }));
+                    const chartTotal = chartData.reduce((s, d) => s + d.value, 0);
+                    const centerVal = chartTotal >= 1000
+                      ? `¥${(chartTotal / 1000).toFixed(2)}K`
+                      : `¥${chartTotal.toFixed(2)}`;
+                    return (
+                      <DonutChart
+                        data={chartData}
+                        centerLabel={centerVal}
+                        centerSub="本月"
+                        size={180}
+                        strokeWidth={28}
+                      />
+                    );
+                  })()}
                 <div style={{ width: '100%', marginTop: 12 }}>
                   {costTrends.slice(0, 5).map((item, i) => {
                     const colors = ['#0066FF', '#5B5FC7', '#0D9F6E', '#F59E0B', '#8B5CF6'];
