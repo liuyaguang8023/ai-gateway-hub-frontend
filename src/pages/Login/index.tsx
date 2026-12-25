@@ -38,7 +38,7 @@ export default function LoginPage() {
           <h2 style={{ margin: 0, fontSize: 20 }}>AI Gateway Hub</h2>
           <p style={{ color: '#6B7280', marginTop: 4 }}>登录到管理控制台</p>
         </div>
-        <Form onFinish={handleSubmit} size="large" initialValues={{ email: 'admin@corp.com', password: 'admin123' }}>
+        <Form onFinish={handleSubmit} size="large" initialValues={{ email: 'admin@corp.com', password: '' }}>
           <Form.Item name="email" rules={[{ required: true, message: '请输入邮箱' }]}>
             <Input prefix={<UserOutlined />} />
           </Form.Item>
@@ -51,7 +51,7 @@ export default function LoginPage() {
             </Button>
           </Form.Item>
           <div style={{ textAlign: 'center', fontSize: 12, color: '#9CA3AF' }}>
-            演示账号: admin@corp.com / admin123
+            演示账号: 请使用后端配置的管理员账号
           </div>
         </Form>
       </Card>

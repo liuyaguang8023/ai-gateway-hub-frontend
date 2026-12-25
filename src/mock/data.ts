@@ -141,11 +141,11 @@ export interface ApiKeyItem {
 }
 
 export const mockApiKeys: ApiKeyItem[] = [
-  { id: '1', name: '生产环境主 Key', keyPreview: 'sk-proj-a8f3...k2m9', fullKey: 'sk-proj-a8f3b2c1d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2g3h4i5j6k7l8m9', createdAt: '2025-03-15', expiresAt: '2026-03-15', status: 'active', model: '全部模型', owner: '张伟', scope: 'full' },
-  { id: '2', name: 'GPT-4o 专用 Key', keyPreview: 'sk-gpt4-d7e2...m5n8', fullKey: 'sk-gpt4-d7e2f8g3h1i4j5k6l7m8n9o0p1q2r3s4t5u6v7w8x9y0z1a2b3c4d5e6f7g8h9i0j1k2l3m4n5', createdAt: '2025-05-01', expiresAt: '2026-05-01', status: 'active', model: 'GPT-4o', owner: '李明', scope: 'full' },
-  { id: '3', name: '测试环境 Key', keyPreview: 'sk-test-b2c7...p4n1', fullKey: 'sk-test-b2c7d8e9f0g1h2i3j4k5l6m7n8o9p0q1r2s3t4u5v6w7x8y9z0a1b2c3d4e5f6g7h8i9j0', createdAt: '2025-04-20', expiresAt: '2025-10-20', status: 'active', model: '全部模型', owner: '陈雨', scope: 'read' },
-  { id: '4', name: '旧版集成 Key', keyPreview: 'sk-old-c9d2...q8r3', fullKey: 'sk-old-c9d2e3f4g5h6i7j8k9l0m1n2o3p4q5r6s7t8u9v0w1x2y3z4a5b6c7d8e9f0g1h2i3j4k5l6', createdAt: '2024-11-10', expiresAt: '2025-05-10', status: 'expired', model: 'GPT-4 Turbo', owner: '张伟', scope: 'invoke' },
-  { id: '5', name: '已吊销 Key', keyPreview: 'sk-rev-e1f4...s6t7', fullKey: 'sk-rev-e1f4g5h6i7j8k9l0m1n2o3p4q5r6s7t8u9v0w1x2y3z4a5b6c7d8e9f0g1h2i3j4k5l6m7n8', createdAt: '2024-09-01', expiresAt: '—', status: 'revoked', model: 'Claude 3 Haiku', owner: '孙浩', scope: 'invoke' },
+  { id: '1', name: '生产环境主 Key', keyPreview: 'sk-demo-...0000', fullKey: 'sk-demo-placeholder-00000000000000000000000000000000', createdAt: '2025-03-15', expiresAt: '2026-03-15', status: 'active', model: '全部模型', owner: '张伟', scope: 'full' },
+  { id: '2', name: 'GPT-4o 专用 Key', keyPreview: 'sk-demo-...0000', fullKey: 'sk-demo-placeholder-00000000000000000000000000000000', createdAt: '2025-05-01', expiresAt: '2026-05-01', status: 'active', model: 'GPT-4o', owner: '李明', scope: 'full' },
+  { id: '3', name: '测试环境 Key', keyPreview: 'sk-demo-...0000', fullKey: 'sk-demo-placeholder-00000000000000000000000000000000', createdAt: '2025-04-20', expiresAt: '2025-10-20', status: 'active', model: '全部模型', owner: '陈雨', scope: 'read' },
+  { id: '4', name: '旧版集成 Key', keyPreview: 'sk-demo-...0000', fullKey: 'sk-demo-placeholder-00000000000000000000000000000000', createdAt: '2024-11-10', expiresAt: '2025-05-10', status: 'expired', model: 'GPT-4 Turbo', owner: '张伟', scope: 'invoke' },
+  { id: '5', name: '已吊销 Key', keyPreview: 'sk-demo-...0000', fullKey: 'sk-demo-placeholder-00000000000000000000000000000000', createdAt: '2024-09-01', expiresAt: '—', status: 'revoked', model: 'Claude 3 Haiku', owner: '孙浩', scope: 'invoke' },
 ];
 
 // ---- Audit Log (P0-06) ----

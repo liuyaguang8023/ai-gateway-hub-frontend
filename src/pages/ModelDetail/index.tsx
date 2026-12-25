@@ -20,9 +20,9 @@ export default function ModelDetail() {
   const [keyForm] = Form.useForm();
 
   const [apiKeys, setApiKeys] = useState<ApiKeyItem[]>([
-    { id: '1', name: '生产环境 Key', keyPreview: 'sk-proj-a8f3...k2m9', fullKey: 'sk-proj-a8f3b2c1d4e5f6g7h8i9j0k1l2m3n4o5p6q7r8s9t0u1v2w3x4y5z6a7b8c9d0e1f2g3h4i5j6k7l8m9', status: 'active' },
-    { id: '2', name: '测试环境 Key', keyPreview: 'sk-test-b2c7...p4n1', fullKey: 'sk-test-b2c7d8e9f0g1h2i3j4k5l6m7n8o9p0q1r2s3t4u5v6w7x8y9z0a1b2c3d4e5f6g7h8i9j0', status: 'active' },
-    { id: '3', name: '旧版 Key（已过期）', keyPreview: 'sk-old-c9d2...q8r3', fullKey: 'sk-old-c9d2e3f4g5h6i7j8k9l0m1n2o3p4q5r6s7t8u9v0w1x2y3z4a5b6c7d8e9f0g1h2i3j4k5l6', status: 'expired' },
+    { id: '1', name: '生产环境 Key', keyPreview: 'sk-demo-...0000', fullKey: 'sk-demo-placeholder-00000000000000000000000000000000', status: 'active' },
+    { id: '2', name: '测试环境 Key', keyPreview: 'sk-demo-...0000', fullKey: 'sk-demo-placeholder-00000000000000000000000000000000', status: 'active' },
+    { id: '3', name: '旧版 Key（已过期）', keyPreview: 'sk-demo-...0000', fullKey: 'sk-demo-placeholder-00000000000000000000000000000000', status: 'expired' },
   ]);
 
   const [routingStrategy, setRoutingStrategy] = useState('weighted');
